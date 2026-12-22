@@ -11,7 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Habits">
-<meta name="build" content="11ab76fc54">
+<meta name="build" content="180538cec7">
 <meta name="format-detection" content="telephone=no,date=no,address=no,email=no">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
@@ -1631,7 +1631,8 @@ const nav = (l, r, lOff, rOff, a, b) => `<button class="nb" data-act="${l}" data
 const gear = () => `<a class="nb" href="#mehr" aria-label="Einstellungen">${icon('gear')}</a>`;
 const banners = () => (cloud ? (t => t && `<div class="banner" role="status"><span>${t}</span></div>`)(cloud.text()) : canStore ? '' : `<div class="banner" style="color:var(--red)"><span>Dieser Browser speichert nichts. Einträge gehen beim Schließen verloren.</span></div>`)
   + (S.demo ? `<div class="banner"><span>Du siehst Beispieldaten.</span><button class="btn q sm" data-act="demo-off">Entfernen</button></div>` : '')
-  + (isIOS && !standalone && S.ui.hint ? `<div class="banner"><span>Als App installieren: auf <b>Teilen</b> tippen (oft hinter den drei Punkten), dann <b>Zum Home-Bildschirm</b>.</span><button class="nb" data-act="hint-off" aria-label="Hinweis ausblenden">${icon('x', 's')}</button></div>` : '');
+  + (fromLink ? `<div class="banner"><span><b>Dein Widget ist drin.</b> Für die App auf dem Homescreen: kopieren und dort einfügen.</span><button class="btn q sm" data-act="copy-link">Kopieren</button></div>` : '')
+   + (isIOS && !standalone && !fromLink && S.ui.hint ? `<div class="banner"><span>Als App installieren: auf <b>Teilen</b> tippen (oft hinter den drei Punkten), dann <b>Zum Home-Bildschirm</b>.</span><button class="nb" data-act="hint-off" aria-label="Hinweis ausblenden">${icon('x', 's')}</button></div>` : '');
 
 /* ---- Heute ---- */
 function row(t, k) {
@@ -1651,7 +1652,7 @@ VIEWS.heute = {
     const k = sel, d = day(k), M = model(), grp = [0, 1, 2, 3].map(g => M.all.filter(t => t.grp === g)).filter(a => a.length);
     return `${banners()}${grp.map((g, i) => `<section class="grp" data-key="g${g[0].grp}">${g.map(t => row(t, k)).join('')}</section>`).join('')}
       ${S.set.show.note ? `<label class="sr" for="note">Notiz</label><textarea class="note" id="note" data-inp="note" rows="2" maxlength="4000" placeholder="Notiz zum Tag" style="margin-top:14px">${esc(d.note || '')}</textarea>` : ''}
-      <div class="acts"><button class="btn q sm" data-act="catalog">${icon('plus', 's')}Hinzufügen</button><button class="btn q sm" data-act="pause">${d.off ? `${icon('check', 's')}${OFFS[d.off]}` : `${icon('bed', 's')}Krank oder Urlaub`}</button></div>`;
+      <div class="acts"><button class="btn q sm" data-act="catalog">${icon('plus', 's')}Hinzufügen</button><button class="btn q sm" data-act="pause">${d.off ? `${icon('check', 's')}${OFFS[d.off]}` : `${icon('bed', 's')}Krank oder Urlaub`}</button>${!CLOUD && standalone ? `<button class="btn q sm" data-act="paste">${icon('down', 's')}Vom Widget einfügen</button>` : ''}</div>`;
   },
   board: N => {
     const px = [], s = score(sel), d = day(sel);
@@ -2051,7 +2052,7 @@ VIEWS.mehr = {
     <section class="sec"><header><h2>Deine Daten</h2><p class="w">${CLOUD ? `${n ? `${nWord(n, 'Tag', 'Tage')}, gespeichert` : 'Gespeichert'} in deinem Claude-Konto. Handy und Computer zeigen dasselbe.` : n ? `${nWord(n, 'Tag', 'Tage')}, nur auf diesem Gerät gespeichert${S.bak ? `. Letztes Backup: ${dShort(S.bak)}` : ''}` : 'Alles bleibt auf diesem Gerät'}</p></header>
       <div class="two"><button class="btn q" data-act="export">Backup sichern</button><button class="btn q" data-act="import">Backup laden</button><button class="btn q" data-act="${S.demo ? 'demo-off' : 'demo'}">${S.demo ? 'Beispiele entfernen' : 'Beispieldaten'}</button><button class="btn red" data-act="reset">Alles löschen</button></div></section>
     <section class="sec"><header><h2>Tageswechsel</h2></header>${goalRow('Neuer Tag beginnt um', `${S.set.roll} Uhr`, 'roll', 1)}<p class="cap" style="margin-top:4px">Was du davor einträgst, zählt noch zum alten Tag. Praktisch, wenn du nach Mitternacht ins Bett gehst.</p></section>
-    ${CLOUD && !isIOS ? '<section class="sec"><header><h2>Auf dem iPhone</h2></header><p class="sub">Öffne die Claude-App und dort <b>Artifacts</b>. Diese Seite heißt <b>Habits App</b>, deine Einträge sind schon da.</p></section>' : ''}${standalone ? '' : `<section class="sec"><header><h2>Auf dem iPhone installieren</h2></header>${installSteps()}<p class="cap">Trag deine Daten erst danach ein: Safari und die installierte App speichern getrennt.</p></section>`}
+    ${CLOUD && !isIOS ? '<section class="sec"><header><h2>Auf dem iPhone</h2></header><p class="sub">Öffne die Claude-App und dort <b>Artefakte</b>. Diese Seite heißt <b>Habits App</b>, deine Einträge sind schon da.</p></section>' : ''}${standalone ? '' : `<section class="sec"><header><h2>Auf dem iPhone installieren</h2></header>${installSteps()}<p class="cap">Trag deine Daten erst danach ein: Safari und die installierte App speichern getrennt.</p></section>`}
     <p class="cap" style="text-align:center;margin-top:20px">Habits 2027</p>`;
   },
   board: () => { const px = []; ledPut(px, 0, 'HABITS', C.white, 0.8); return px; },
@@ -2106,9 +2107,22 @@ SHEETS.import = () => ({
 });
 SHEETS.widget = () => ({
   title: 'Vom Widget übernehmen',
-  body: `<p class="sub">Das Widget und diese App speichern getrennt. So holst du deine Einträge hierher:</p><ol class="steps" style="margin-top:16px"><li>Öffne in der Claude-App unter <b>Artifacts</b> dein Widget <b>Habits 2027</b>. Der Knopf zum Ändern auf seiner Seite öffnet einen Chat.</li><li>Schreib in diesen Chat: <b>Gib mir meine Widget-Daten als Text</b>.</li><li>Kopiere den Text und füge ihn hier ein.</li></ol>
-    <label class="fl" style="margin-top:18px"><span>Text aus dem Chat</span><textarea class="in" id="imp" rows="4" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea></label><button class="btn wide" style="margin-top:12px" data-act="imp-text">Übernehmen</button><p class="cap">Was schon in der App steht, bleibt.</p>`,
+  body: `<ol class="steps"><li>Tippe im Widget auf <b>App</b>. Safari geht auf, deine Einträge sind dort schon drin.</li><li>Tippe in Safari oben auf <b>Kopieren</b>.</li><li>Komm hierher zurück und tippe auf <b>Einfügen</b>.</li></ol><button class="btn wide" style="margin-top:18px" data-act="paste">Einfügen</button>
+    <label class="fl" style="margin-top:22px"><span>Oder füge den Text selbst ein</span><textarea class="in" id="imp" rows="2" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea></label><button class="btn q wide" style="margin-top:10px" data-act="imp-text">Übernehmen</button><p class="cap">Was schon in der App steht, bleibt.</p>`,
 });
+// Der Knopf „App“ im Widget öffnet die Web-App mit #w=1.<erster Tag>.<4 Zeichen je Tag: Training, Gläser, Kreatin + 2 × Tabletten, halbe Stunden Schlaf>.<Plan>
+// Was hinter # steht, schickt der Browser nie an den Server. „Kopieren“ nimmt denselben Text mit in die App auf dem Homescreen.
+let fromLink = '';
+function readLink(s) {
+  const m = /(?:^|[#\s])w=1\.(\d{5})\.((?:[0-9a-z]{4}){1,400})\.([\d~-]*)(?![\w~-])/.exec(s); if (!m) return null;
+  const log = {}, v = c => parseInt(c, 36);
+  m[2].match(/.{4}/g).forEach((x, i) => { const e = { t: v(x[0]), w: v(x[1]), k: v(x[2]) & 1, p: v(x[2]) >> 1 & 1, s: v(x[3]) / 2 }; if (e.t || e.w || e.k || e.p || e.s) log[kd(+m[1] + i)] = e; });
+  return { raw: m[0].trim().replace('#', ''), log, plan: m[3] ? m[3].split('~').map(p => p.split('-').map(Number)) : null };
+}
+function takeLink() {
+  const o = !CLOUD && /^#w=/.test(location.hash) ? readLink(location.hash) : null; if (!o) return;
+  history.replaceState(null, '', '#heute'); fromLink = o.raw; importWidget(o);
+}
 // Nimmt auch Text aus einem Chat an: Was vor der ersten und nach der letzten Klammer steht, fällt weg.
 function grabJSON(s) {
   for (const x of [s, s.slice(Math.max(0, s.indexOf('{')), s.lastIndexOf('}') + 1).replace(/[“”„]/g, '"')]) { try { const o = JSON.parse(x); if (o && typeof o === 'object') return o; } catch (e) { /* nächster Versuch */ } }
@@ -2137,6 +2151,7 @@ function importWidget(o) {
   toast(`${nWord(ks.length, 'Tag', 'Tage')} aus dem Widget übernommen`, 'Rückgängig', () => { S.days = old.days; S.items = old.items; S.set.plan = old.plan; save(); render(); });
 }
 function importText(s) {
+  const l = readLink(s); if (l) return importWidget(l);
   const o = grabJSON(s), w = o && !o.days ? widgetState(o) : null;
   if (w) return importWidget(w);
   if (!o || !o.days || typeof o.days !== 'object' || !(Array.isArray(o.items) || Array.isArray(o.habits))) { toast(topSheet()?.name === 'widget' ? 'In diesem Text stehen keine Widget-Daten' : 'Das ist kein Habits-Backup'); return; }
@@ -2537,6 +2552,12 @@ const A = {
   'health-again'() { const p = topSheet().p; delete p.err; showSheet(true); },
   'health-undo'() { const { old } = topSheet().p; S.days = old.days; S.items = old.items; save(); closeSheet(); toast('Import rückgängig gemacht'); },
   export() { exportData(); },
+  async 'copy-link'() { try { await navigator.clipboard.writeText(fromLink); toast('Kopiert. Öffne jetzt die App und tippe auf „Vom Widget einfügen“.', '', null, 8000); } catch (e) { toast('Kopieren geht hier nicht'); } },
+  async paste() { // das iPhone fragt kurz nach, ob eingefügt werden darf
+    let s = ''; try { s = await navigator.clipboard.readText(); } catch (e) { if (topSheet()?.name !== 'widget') openSheet('widget'); return toast('Füge den Text hier unten selbst ein'); }
+    if (readLink(s)) return importText(s);
+    if (topSheet()?.name !== 'widget') openSheet('widget'); toast('Tippe zuerst im Widget auf „App“ und dann auf „Kopieren“');
+  },
   'imp-text'() { const v = $('#imp').value.trim(); if (v) importText(v); else toast('Füge zuerst den Text ein'); },
   demo() { demoOn(); closeFull(); render(); toast('Beispieldaten geladen'); },
   'demo-off'() { demoOff(); sel = T0; closeSheet(true); render(); toast('Beispieldaten entfernt'); },
@@ -2611,7 +2632,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.ma
 document.addEventListener('pointerdown', e => { if (peeked && !e.target.closest?.('canvas[data-cv],#dock')) unpeek(); onPoint(e); });
 document.addEventListener('pointermove', onPoint);
 document.addEventListener('pointerout', e => { if (e.pointerType === 'mouse' && e.target === peeked && route() !== 'monat' && !$('#dock').contains(e.relatedTarget)) { clearTimeout(peekT); peekT = setTimeout(() => { if (!$('#dock').matches(':hover')) unpeek(); }, 900); } });
-addEventListener('hashchange', () => { if (stack.length) closeSheet(true); render(); });
+addEventListener('hashchange', () => { takeLink(); if (stack.length) closeSheet(true); render(); });
 let scrollQ = 0;
 addEventListener('scroll', () => { if (!scrollQ) scrollQ = requestAnimationFrame(() => { scrollQ = 0; paint(); }); }, { passive: true });
 $('#sc').addEventListener('scroll', () => paint(), { passive: true });
@@ -2652,7 +2673,7 @@ setInterval(() => { if (document.visibilityState === 'visible' && !stack.length 
 /* ================= Start ================= */
 S = load(); T0 = todayKey(); sel = lastToday = T0; mon = { y: yOf(T0), m: mOf(T0) }; year = startYear();
 if (S.demo && !Object.keys(S.days).length) demoOn();
-render(); cloud?.start();
+render(); takeLink(); cloud?.start();
 if (S.ui.fresh) { delete S.ui.fresh; save(); setTimeout(() => board.say('Hallo Habits'), 900); }
 if (!CLOUD) try { navigator.storage?.persist?.()?.catch?.(() => {}); } catch (e) { /* egal */ }
 
